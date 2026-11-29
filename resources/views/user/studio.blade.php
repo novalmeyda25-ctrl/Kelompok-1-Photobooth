@@ -36,6 +36,9 @@
     @include('user.partials.modals.login')
     @include('user.partials.modals.save')
 
+    {{-- Konfigurasi template --}}
+    @include('user.partials.scripts.templates-data')
+
     {{-- Variabel global: harus SEBELUM script lain --}}
     <script>
         window.WB_SELECTED_FRAME_ID = @json($selectedFrameId);

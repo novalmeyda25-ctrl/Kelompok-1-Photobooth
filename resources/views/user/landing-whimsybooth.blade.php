@@ -65,7 +65,7 @@
     </div>
 
     <div class="wb-photo-card wb-photo-right">
-        <img src="{{ asset('images/whimsybooth/foto-kanan.png') }}" alt="Foto dekorasi kanan">
+        <img src="{{ asset('images/whimsybooth/foto-kanan.jpg') }}" alt="Foto dekorasi kanan">
         <span class="wb-photo-bow">
         <span class="wb-photo-heart">♡</span>
         <span class="wb-photo-heart wb-photo-heart-second">♡</span>

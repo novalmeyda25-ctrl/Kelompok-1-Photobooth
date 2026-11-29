@@ -607,7 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.drawImage(video, 0, 0, width, height);
         }
 
-        const imageUrl = canvas.toDataURL('image/png');
+        const imageUrl = canvas.toDataURL('image/jpeg', 0.88);
 
         capturedImages[slotIndex] = imageUrl;
 
@@ -985,7 +985,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 frame: currentThemeFrameName,
                 template: tpl
             }));
-        } catch (e) {}
+        } catch (e) {
+            console.error('Gagal menyimpan foto ke sessionStorage:', e);
+            alert('Foto gagal disimpan untuk halaman download. Coba ambil ulang foto.');
+            return;
+        }
 
         modalSave?.classList.add('hidden');
 

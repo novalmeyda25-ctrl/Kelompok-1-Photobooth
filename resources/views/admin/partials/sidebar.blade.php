@@ -22,4 +22,13 @@
         Kelola Filter
     </a>
 
+    <form method="POST" action="{{ route('logout') }}" class="logout-form">
+        @csrf
+        <button type="submit"
+                class="logout-btn"
+                onclick="return confirm('Yakin ingin keluar?')">
+            Keluar
+        </button>
+    </form>
+
 </aside>

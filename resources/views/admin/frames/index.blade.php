@@ -171,6 +171,11 @@
 
                 <p class="status {{ $frame->is_active ? 'status-active' : 'status-inactive' }}">
                     {{ $frame->is_active ? 'Aktif' : 'Nonaktif' }}
+                    @if($frame->slots && $frame->width)
+                        · {{ count($frame->slots) }} foto
+                    @else
+                        · ⚠ Posisi foto belum diatur
+                    @endif
                 </p>
 
                 <div class="actions">

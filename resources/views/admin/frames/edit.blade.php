@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Edit Template - WhimsyBooth')
@@ -30,19 +29,28 @@
         color: #765b83;
     }
 
-    input, select {
+    input[type="text"], input[type="file"], select {
         width: 100%;
         padding: 12px;
         border: 1px solid #e5dcd5;
         border-radius: 9px;
         background: white;
         color: #39332f;
+        box-sizing: border-box;
     }
 
     input:focus, select:focus {
         outline: none;
         border-color: #a78bc0;
         box-shadow: 0 0 0 3px rgba(167, 139, 192, 0.12);
+    }
+
+    .alert {
+        background: #e4f3e6;
+        color: #496b4b;
+        padding: 15px;
+        border-radius: 9px;
+        margin-bottom: 20px;
     }
 
     .editor {
@@ -58,13 +66,30 @@
         margin-bottom: 10px;
     }
 
+    .slot-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0 6px;
+    }
+
+    .slot-counter {
+        margin-left: auto;
+        color: #765b83;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
     .stage {
         position: relative;
         width: 100%;
-        max-width: 450px;
+        max-width: 380px;
         margin: 20px auto;
         touch-action: none;
         user-select: none;
+        background: repeating-conic-gradient(#f1ecf5 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+        border: 1px solid #e5dcd5;
     }
 
     .stage img {
@@ -76,12 +101,9 @@
 
     .photo-area {
         position: absolute;
-        left: 0%;
-        top: 0%;
-        width: 100%;
-        height: 100%;
+        box-sizing: border-box;
         border: 2px solid #a17ac0;
-        background: rgba(161, 122, 192, 0.25);
+        background: rgba(161, 122, 192, 0.28);
         cursor: move;
         touch-action: none;
     }
@@ -93,17 +115,17 @@
         background: #765b83;
         color: white;
         font-size: 11px;
-        padding: 5px 8px;
+        padding: 4px 8px;
         border-radius: 4px;
         pointer-events: none;
     }
 
     .resize-handle {
         position: absolute;
-        width: 15px;
-        height: 15px;
-        right: -7px;
-        bottom: -7px;
+        width: 16px;
+        height: 16px;
+        right: -8px;
+        bottom: -8px;
         background: white;
         border: 2px solid #765b83;
         border-radius: 50%;
@@ -114,8 +136,12 @@
     .hint {
         color: #8b817b;
         font-size: 13px;
-        text-align: center;
         line-height: 1.6;
+        margin-top: 8px;
+    }
+
+    .editor .hint {
+        text-align: center;
     }
 
     .field-grid {
@@ -141,6 +167,11 @@
         font-size: 14px;
     }
 
+    .btn-small {
+        padding: 9px 14px;
+        font-size: 13px;
+    }
+
     .btn-save {
         background: #8d6eac;
         color: white;
@@ -149,6 +180,16 @@
     .btn-back {
         background: #eee5df;
         color: #6b625d;
+    }
+
+    .btn-tool {
+        background: #efe7f6;
+        color: #765b83;
+    }
+
+    .btn-danger {
+        background: #f3dede;
+        color: #c76d6d;
     }
 
     .btn:hover {
@@ -173,13 +214,30 @@
         .editor {
             padding: 15px;
         }
+
+        .slot-counter {
+            margin-left: 0;
+            width: 100%;
+        }
     }
 </style>
 @endpush
 
 @section('content')
 
+@php
+    $initialSlots = old('slots')
+        ? (json_decode(old('slots'), true) ?: $slots)
+        : $slots;
+@endphp
+
 <div class="edit-container">
+
+    @if(session('success'))
+        <div class="alert">
+            {{ session('success') }}
+        </div>
+    @endif
 
     <div class="form-card">
 
@@ -214,12 +272,12 @@
                     type="file"
                     name="image"
                     id="imageInput"
-                    accept=".png,.jpg,.jpeg,.webp,.gif"
+                    accept=".png,.jpg,.jpeg,.webp"
                 >
 
                 <p class="hint">
                     Kosongkan jika tidak ingin mengganti gambar.
-                    Format PNG, JPG, JPEG, WEBP, atau GIF.
+                    Format PNG, JPG, JPEG, atau WEBP.
                 </p>
 
                 @error('image')
@@ -227,27 +285,82 @@
                 @enderror
             </div>
 
+            <div class="field-grid">
 
-            <div class="form-group">
-                <label for="is_active">Status Frame</label>
+                <div class="form-group">
+                    <label for="layer">Posisi Gambar Frame</label>
 
-                <select name="is_active" id="is_active" required>
+                    <select name="layer" id="layer" required>
+                        <option value="over" {{ old('layer', $frame->layer ?? 'over') == 'over' ? 'selected' : '' }}>
+                            Di atas foto (lubang transparan)
+                        </option>
 
-                    <option value="1"
-                        {{ old('is_active', $frame->is_active) == 1 ? 'selected' : '' }}>
-                        Aktif
-                    </option>
+                        <option value="under" {{ old('layer', $frame->layer ?? 'over') == 'under' ? 'selected' : '' }}>
+                            Di bawah foto
+                        </option>
+                    </select>
 
-                    <option value="0"
-                        {{ old('is_active', $frame->is_active) == 0 ? 'selected' : '' }}>
-                        Tidak Aktif
-                    </option>
+                    @error('layer')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+                </div>
 
-                </select>
+                <div class="form-group">
+                    <label for="is_active">Status Frame</label>
 
-                @error('is_active')
-                    <div class="error">{{ $message }}</div>
+                    <select name="is_active" id="is_active" required>
+
+                        <option value="1"
+                            {{ old('is_active', $frame->is_active ? 1 : 0) == 1 ? 'selected' : '' }}>
+                            Aktif
+                        </option>
+
+                        <option value="0"
+                            {{ old('is_active', $frame->is_active ? 1 : 0) == 0 ? 'selected' : '' }}>
+                            Tidak Aktif
+                        </option>
+
+                    </select>
+
+                    @error('is_active')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+            </div>
+
+            {{-- EDITOR POSISI AREA FOTO --}}
+            <div class="editor">
+
+                <h3>Posisi Area Foto</h3>
+
+                <p class="hint">
+                    Seret kotak ungu untuk memindahkan. Tarik titik putih di pojok kanan bawah kotak
+                    untuk mengubah ukuran. Satu kotak mewakili satu foto yang diambil pengguna.
+                </p>
+
+                <div class="slot-toolbar">
+                    <button type="button" class="btn btn-small btn-tool" id="addSlot">+ Tambah area</button>
+                    <button type="button" class="btn btn-small btn-danger" id="removeSlot">− Hapus area terakhir</button>
+                    <button type="button" class="btn btn-small btn-tool" id="autoSlots">Susun otomatis</button>
+
+                    <span class="slot-counter" id="slotCounter"></span>
+                </div>
+
+                <div class="stage" id="stage">
+                    <img
+                        id="frameImage"
+                        src="{{ asset('storage/' . $frame->image_path) }}"
+                        alt="{{ $frame->name }}"
+                    >
+                </div>
+
+                <input type="hidden" name="slots" id="slotsInput">
+
+                @error('slots')
+                    <div class="error" style="text-align:center">{{ $message }}</div>
                 @enderror
+
             </div>
 
             <div class="buttons">
@@ -275,122 +388,169 @@
 
 @push('scripts')
 <script>
+    const MAX_SLOTS = 6;
+
     const stage = document.getElementById('stage');
-    const area = document.getElementById('photoArea');
-    const handle = document.getElementById('resizeHandle');
-    const image = document.getElementById('frameImage');
+    const slotsInput = document.getElementById('slotsInput');
+    const slotCounter = document.getElementById('slotCounter');
+    const frameImage = document.getElementById('frameImage');
 
-    const fields = {
-        x: document.getElementById('photo_x'),
-        y: document.getElementById('photo_y'),
-        width: document.getElementById('photo_width'),
-        height: document.getElementById('photo_height')
-    };
+    // Posisi dalam PERSEN dari ukuran gambar
+    let slots = @json($initialSlots);
 
-    let mode = null;
-    let startX = 0;
-    let startY = 0;
-    let original = {};
-
-    function number(value) {
-        return parseFloat(value) || 0;
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
     }
 
-    function readFields() {
-        return {
-            x: number(fields.x.value),
-            y: number(fields.y.value),
-            width: number(fields.width.value),
-            height: number(fields.height.value)
-        };
+    function applyBoxStyle(box, slot) {
+        box.style.left = slot.x + '%';
+        box.style.top = slot.y + '%';
+        box.style.width = slot.w + '%';
+        box.style.height = slot.h + '%';
     }
 
-    function updateArea() {
-        const data = readFields();
+    function syncInput() {
+        slotsInput.value = JSON.stringify(slots.map(function (s) {
+            return {
+                x: +s.x.toFixed(2),
+                y: +s.y.toFixed(2),
+                w: +s.w.toFixed(2),
+                h: +s.h.toFixed(2)
+            };
+        }));
 
-        data.x = Math.max(0, Math.min(data.x, 100));
-        data.y = Math.max(0, Math.min(data.y, 100));
-        data.width = Math.max(0.01, Math.min(data.width, 100 - data.x));
-        data.height = Math.max(0.01, Math.min(data.height, 100 - data.y));
-
-        fields.x.value = data.x.toFixed(2);
-        fields.y.value = data.y.toFixed(2);
-        fields.width.value = data.width.toFixed(2);
-        fields.height.value = data.height.toFixed(2);
-
-        area.style.left = data.x + '%';
-        area.style.top = data.y + '%';
-        area.style.width = data.width + '%';
-        area.style.height = data.height + '%';
+        slotCounter.textContent = slots.length + ' / ' + MAX_SLOTS + ' area foto';
     }
 
-    Object.values(fields).forEach(field => {
-        field.addEventListener('input', updateArea);
-    });
+    function render() {
+        stage.querySelectorAll('.photo-area').forEach(function (el) {
+            el.remove();
+        });
 
-    area.addEventListener('pointerdown', function(event) {
+        slots.forEach(function (slot, index) {
+            const box = document.createElement('div');
+
+            box.className = 'photo-area';
+            box.dataset.index = index;
+            box.innerHTML =
+                '<span>Foto ' + (index + 1) + '</span>' +
+                '<div class="resize-handle"></div>';
+
+            applyBoxStyle(box, slot);
+            stage.appendChild(box);
+        });
+
+        syncInput();
+    }
+
+    // ---------- seret dan ubah ukuran ----------
+    let drag = null;
+
+    stage.addEventListener('pointerdown', function (event) {
+        const box = event.target.closest('.photo-area');
+
+        if (!box) return;
+
         event.preventDefault();
 
-        mode = event.target === handle ? 'resize' : 'move';
-
         const rect = stage.getBoundingClientRect();
-        const data = readFields();
+        const index = parseInt(box.dataset.index, 10);
 
-        startX = event.clientX;
-        startY = event.clientY;
-
-        original = {
-            ...data,
-            stageWidth: rect.width,
-            stageHeight: rect.height
+        drag = {
+            index: index,
+            mode: event.target.classList.contains('resize-handle') ? 'resize' : 'move',
+            startX: event.clientX,
+            startY: event.clientY,
+            original: Object.assign({}, slots[index]),
+            width: rect.width,
+            height: rect.height
         };
 
-        area.setPointerCapture(event.pointerId);
+        stage.setPointerCapture(event.pointerId);
     });
 
-    area.addEventListener('pointermove', function(event) {
-        if (!mode) return;
+    stage.addEventListener('pointermove', function (event) {
+        if (!drag) return;
 
-        const dx = (event.clientX - startX) / original.stageWidth * 100;
-        const dy = (event.clientY - startY) / original.stageHeight * 100;
+        const dx = (event.clientX - drag.startX) / drag.width * 100;
+        const dy = (event.clientY - drag.startY) / drag.height * 100;
+        const slot = slots[drag.index];
+        const o = drag.original;
 
-        if (mode === 'move') {
-            fields.x.value = Math.max(
-                0, Math.min(100 - original.width, original.x + dx)
-            ).toFixed(2);
-
-            fields.y.value = Math.max(
-                0, Math.min(100 - original.height, original.y + dy)
-            ).toFixed(2);
+        if (drag.mode === 'move') {
+            slot.x = clamp(o.x + dx, 0, 100 - o.w);
+            slot.y = clamp(o.y + dy, 0, 100 - o.h);
+        } else {
+            slot.w = clamp(o.w + dx, 3, 100 - o.x);
+            slot.h = clamp(o.h + dy, 3, 100 - o.y);
         }
 
-        if (mode === 'resize') {
-            fields.width.value = Math.max(
-                0.01, Math.min(100 - original.x, original.width + dx)
-            ).toFixed(2);
+        const box = stage.querySelector('.photo-area[data-index="' + drag.index + '"]');
 
-            fields.height.value = Math.max(
-                0.01, Math.min(100 - original.y, original.height + dy)
-            ).toFixed(2);
-        }
+        if (box) applyBoxStyle(box, slot);
 
-        updateArea();
+        syncInput();
     });
 
-    function stopDragging() {
-        mode = null;
+    function stopDrag() {
+        drag = null;
     }
 
-    area.addEventListener('pointerup', stopDragging);
-    area.addEventListener('pointercancel', stopDragging);
+    stage.addEventListener('pointerup', stopDrag);
+    stage.addEventListener('pointercancel', stopDrag);
 
-    document.getElementById('imageInput').addEventListener('change', function() {
+    // ---------- tombol ----------
+    function autoLayout(count) {
+        const marginX = 8, top = 6, bottom = 12, gap = 2;
+        const height = (100 - top - bottom - gap * (count - 1)) / count;
+        const result = [];
+
+        for (let i = 0; i < count; i++) {
+            result.push({
+                x: marginX,
+                y: top + i * (height + gap),
+                w: 100 - 2 * marginX,
+                h: height
+            });
+        }
+
+        return result;
+    }
+
+    document.getElementById('addSlot').addEventListener('click', function () {
+        if (slots.length >= MAX_SLOTS) {
+            alert('Maksimal ' + MAX_SLOTS + ' area foto.');
+            return;
+        }
+
+        const offset = (slots.length * 4) % 40;
+
+        slots.push({ x: 10 + offset / 2, y: 10 + offset, w: 80, h: 18 });
+        render();
+    });
+
+    document.getElementById('removeSlot').addEventListener('click', function () {
+        if (slots.length <= 1) {
+            alert('Minimal harus ada 1 area foto.');
+            return;
+        }
+
+        slots.pop();
+        render();
+    });
+
+    document.getElementById('autoSlots').addEventListener('click', function () {
+        slots = autoLayout(slots.length);
+        render();
+    });
+
+    // ---------- preview gambar baru ----------
+    document.getElementById('imageInput').addEventListener('change', function () {
         if (this.files && this.files[0]) {
-            const url = URL.createObjectURL(this.files[0]);
-            image.src = url;
+            frameImage.src = URL.createObjectURL(this.files[0]);
         }
     });
 
-    updateArea();
+    render();
 </script>
 @endpush

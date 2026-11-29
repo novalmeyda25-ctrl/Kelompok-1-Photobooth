@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Support\FrameTemplates;
+use App\Models\Filter;
 
  Route::get('/camera', function () {
      return view('camera.index');
@@ -41,17 +43,28 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Route Khusus Admin (Dilindungi EnsureAdmin)
-
-Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', function () {
-    $totalFrame = \App\Models\Frame::count();
-    $totalFilter = \App\Models\Filter::count();
+Route::middleware(['auth', EnsureAdmin::class])
+->prefix('admin')->name('admin.')->group(function () {
+Route::get('/dashboard', function () {
+    $totalFrame    = \App\Models\Frame::count();
+    $totalFilter   = \App\Models\Filter::count();
     $totalPengguna = \App\Models\User::count();
+
+    // Frame yang belum punya posisi foto tidak tampil di website
+    $frameBelumDiatur = \App\Models\Frame::where(function ($q) {
+        $q->whereNull('slots')->orWhereNull('width');
+    })->count();
+
+    $frameTerbaru  = \App\Models\Frame::latest()->take(4)->get();
+    $filterTerbaru = \App\Models\Filter::latest()->take(5)->get();
 
     return view('admin.dashboard', compact(
         'totalFrame',
         'totalFilter',
-        'totalPengguna'
+        'totalPengguna',
+        'frameBelumDiatur',
+        'frameTerbaru',
+        'filterTerbaru'
     ));
 })->name('dashboard');
 
@@ -78,28 +91,26 @@ Route::view('/', 'user.landing-whimsybooth')->name('landing.whimsybooth');
 
 // Home
 Route::get('/home', function () {
-    return view('user.home');
+    return view('user.home', [
+        'templates' => FrameTemplates::all(),
+    ]);
 })->name('home');
 
-// ========================================
-// MENYIMPAN FRAME PILIHAN
-// ========================================
+// Simpan frame pilihan
 Route::post('/studio/choose-frame', function (Request $request) {
 
+    $allowed = FrameTemplates::ids();
+
+    // Cadangan selama belum ada frame di database
+    if (empty($allowed)) {
+        $allowed = [
+            'garden', 'fairy-whispers', 'sweet-memories', 'blush-petals',
+            'dummy-1', 'dummy-2', 'dummy-3',
+        ];
+    }
+
     $validated = $request->validate([
-        'frame_id' => [
-            'required',
-            'string',
-            Rule::in([
-                'garden',
-                'fairy-whispers',
-                'sweet-memories',
-                'blush-petals',
-                'dummy-1',
-                'dummy-2',
-                'dummy-3',
-            ]),
-        ],
+        'frame_id' => ['required', 'string', Rule::in($allowed)],
     ]);
 
     session(['wb_selected_frame' => $validated['frame_id']]);
@@ -108,25 +119,27 @@ Route::post('/studio/choose-frame', function (Request $request) {
 
 })->name('studio.choose-frame');
 
-
-// ========================================
-// HALAMAN STUDIO
-// ========================================
+// Halaman studio
 Route::get('/studio', function () {
 
     $selectedFrameId = session('wb_selected_frame');
 
     if (!$selectedFrameId) {
         return redirect()
-            ->route('home') // sebelumnya 'whimsy.home' (tidak ada)
+            ->route('home')
             ->with('warning', 'Silakan pilih frame terlebih dahulu.');
     }
 
-    return view('user.studio', compact('selectedFrameId'));
+    return view('user.studio', [
+        'selectedFrameId' => $selectedFrameId,
+        'templates'       => FrameTemplates::all(),
+        'filters'         => Filter::orderBy('id')->get(),
+    ]);
 
 })->name('studio');
 
-// Download
 Route::get('/download', function () {
-    return view('user.download');
+    return view('user.download', [
+        'templates' => FrameTemplates::all(),
+    ]);
 })->name('download');
