@@ -1,4 +1,3 @@
-
 @extends('admin.layouts.app')
 
 @section('title', 'Tambah Template - WhimsyBooth')
@@ -31,6 +30,7 @@
     }
 
     .form-group input[type="text"],
+    .form-group input[type="number"],
     .form-group input[type="file"],
     .form-group select {
         width: 100%;
@@ -39,6 +39,7 @@
         border-radius: 9px;
         background: #fff;
         color: #39332f;
+        box-sizing: border-box;
     }
 
     .form-group input:focus,
@@ -68,12 +69,19 @@
         color: #8b817b;
         font-size: 13px;
         margin-top: 8px;
+        line-height: 1.5;
     }
 
     .error {
         color: #c76d6d;
         font-size: 13px;
         margin-top: 7px;
+    }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
     }
 
     .buttons {
@@ -110,6 +118,10 @@
     @media (max-width: 600px) {
         .form-card {
             padding: 20px;
+        }
+
+        .field-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
@@ -151,13 +163,14 @@
                     type="file"
                     id="image"
                     name="image"
-                    accept=".png,.jpg,.jpeg,.webp,.gif"
+                    accept=".png,.jpg,.jpeg,.webp"
                     required
                 >
 
                 <p class="hint">
-                    Format: PNG, JPG, JPEG, WEBP, GIF.
-                    Maksimal ukuran file 20 MB.
+                    Format: PNG, JPG, JPEG, WEBP. Maksimal 20 MB.<br>
+                    Disarankan <strong>PNG dengan lubang foto transparan</strong>, supaya hiasan frame
+                    tampil di atas foto pengguna.
                 </p>
 
                 @error('image')
@@ -167,6 +180,50 @@
                 <div class="preview" id="preview">
                     <p>Preview frame akan muncul di sini.</p>
                 </div>
+            </div>
+
+            <div class="field-grid">
+
+                <div class="form-group">
+                    <label for="slot_count">Jumlah Foto</label>
+
+                    <input
+                        type="number"
+                        id="slot_count"
+                        name="slot_count"
+                        min="1"
+                        max="6"
+                        value="{{ old('slot_count', 4) }}"
+                        required
+                    >
+
+                    <p class="hint">
+                        Posisi awal disusun otomatis. Anda bisa mengaturnya di halaman edit setelah menyimpan.
+                    </p>
+
+                    @error('slot_count')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="layer">Posisi Gambar Frame</label>
+
+                    <select id="layer" name="layer" required>
+                        <option value="over" {{ old('layer', 'over') == 'over' ? 'selected' : '' }}>
+                            Di atas foto (lubang transparan)
+                        </option>
+
+                        <option value="under" {{ old('layer') == 'under' ? 'selected' : '' }}>
+                            Di bawah foto
+                        </option>
+                    </select>
+
+                    @error('layer')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+                </div>
+
             </div>
 
             <div class="form-group">
@@ -193,7 +250,7 @@
 
             <div class="buttons">
                 <button type="submit" class="btn btn-save">
-                    Simpan Template
+                    Simpan dan Atur Posisi Foto
                 </button>
 
                 <a
@@ -235,8 +292,7 @@
         const allowedTypes = [
             'image/png',
             'image/jpeg',
-            'image/webp',
-            'image/gif'
+            'image/webp'
         ];
 
         if (!allowedTypes.includes(file.type)) {

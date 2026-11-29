@@ -30,11 +30,8 @@
          @endif
 
 
-        {{-- Konfigurasi template --}}
-        <script>
-          window.WB_TPL_BASE = "{{ asset('img/templates') }}";
-          window.WB_TEMPLATES = @json($templates ?? null);
-        </script>
+      {{-- Konfigurasi template --}}
+       @include('user.partials.scripts.templates-data')
 
         {{-- Mesin template --}}
         <script src="{{ asset('js/wb-templates.js') }}"></script>

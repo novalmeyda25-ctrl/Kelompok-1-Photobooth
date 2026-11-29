@@ -150,6 +150,34 @@
             color: #8b817b;
         }
 
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logout-form {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            text-align: left;
+            padding: 13px 15px;
+            border: none;
+            border-radius: 10px;
+            background: #f6e4e4;
+            color: #c76d6d;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #f0d3d3;
+            transform: translateX(4px);
+        }
+
         @media (max-width: 700px) {
             .sidebar {
                 width: 170px;
@@ -185,3 +213,6 @@
 </main>
 
 @stack('scripts')
+
+</body>
+</html>

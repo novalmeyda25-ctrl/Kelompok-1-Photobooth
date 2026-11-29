@@ -13,7 +13,18 @@ class Frame extends Model
         'frame_category_id',
         'name',
         'image_path',
-        'is_active'
+        'is_active',
+        'slots',
+        'width',
+        'height',
+        'layer',
+    ];
+
+    protected $casts = [
+        'slots'     => 'array',
+        'is_active' => 'boolean',
+        'width'     => 'integer',
+        'height'    => 'integer',
     ];
 
     // Relasi: Frame milik satu FrameCategory

@@ -350,7 +350,10 @@
     window.WB_TPL_BASE = "{{ asset('img/templates') }}";
 </script>
 
+@include('user.partials.scripts.templates-data')
+
 <script src="{{ asset('js/wb-templates.js') }}"></script>
+
 <script>
   window.WB_LOGGED_IN = @json(auth()->check());
   window.WB_LOGIN_URL = "{{ \Illuminate\Support\Facades\Route::has('login') ? route('login') : '' }}";

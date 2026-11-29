@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
 
     // =========================================
@@ -6,16 +5,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // =========================================
 
     const carouselTrack = document.getElementById('carousel-track');
-
     const selectedInput = document.getElementById('selected-frame-id');
-
     const nextButton = document.getElementById('btn-use-frame');
-
     const selectedLabel = document.getElementById('lbl-selected-frame');
-
     const message = document.getElementById('frame-selection-message');
-
     const form = document.getElementById('frame-selection-form');
+    const prevArrow = document.getElementById('carousel-prev');
+    const nextArrow = document.getElementById('carousel-next');
 
     if (!carouselTrack || !selectedInput || !nextButton || !form) {
         return;
@@ -39,13 +35,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // =========================================
     // 3. CLASS KARTU FRAME
+    // Lebar tetap (bukan flex-1) supaya satu kartu tidak melebar penuh.
     // =========================================
 
     const CARD_BASE =
-        'frame-card flex-1 min-w-[270px] sm:min-w-[290px] p-4 rounded-3xl border border-[#FBCFE8] bg-white hover:border-[#BE185D]/60 shadow-sm cursor-pointer transition-all duration-300 flex flex-col justify-between';
+        'frame-card w-[270px] sm:w-[290px] shrink-0 p-4 rounded-3xl border border-[#FBCFE8] bg-white hover:border-[#BE185D]/60 shadow-sm cursor-pointer transition-all duration-300 flex flex-col justify-between';
 
     const CARD_ACTIVE =
-        'frame-card flex-1 min-w-[270px] sm:min-w-[290px] p-4 rounded-3xl border-2 border-[#BE185D] bg-[#FFE4E8]/50 shadow-[0_8px_24px_rgba(244,114,182,0.22)] cursor-pointer transition-all duration-300 transform scale-[1.03] flex flex-col justify-between';
+        'frame-card w-[270px] sm:w-[290px] shrink-0 p-4 rounded-3xl border-2 border-[#BE185D] bg-[#FFE4E8]/50 shadow-[0_8px_24px_rgba(244,114,182,0.22)] cursor-pointer transition-all duration-300 transform scale-[1.03] flex flex-col justify-between';
 
 
     // =========================================
@@ -104,15 +101,21 @@ document.addEventListener('DOMContentLoaded', function () {
         card.dataset.frameName = template.name;
 
         let thumbnail;
+        let thumbHeight = 'h-52';
+        let thumbPadding = 'p-3';
 
         if (template.kind === 'image') {
+
+            // Strip biasanya tinggi, jadi kotak thumbnail dibuat lebih tinggi
+            thumbHeight = 'h-72';
+            thumbPadding = 'p-4';
 
             thumbnail = `
                 <img
                     src="${esc(template.image)}"
                     alt="${esc(template.name)}"
                     draggable="false"
-                    class="max-h-full w-auto object-contain rounded-md shadow-lg select-none">
+                    class="max-h-full max-w-full w-auto h-auto object-contain rounded-md shadow-lg select-none">
             `;
 
         } else {
@@ -137,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         card.innerHTML = `
             <div
-                class="w-full h-52 rounded-2xl relative overflow-hidden flex items-center justify-center p-3 border border-white/60 shadow-inner"
+                class="w-full ${thumbHeight} rounded-2xl relative overflow-hidden flex items-center justify-center ${thumbPadding} border border-white/60 shadow-inner"
                 style="background:${background}">
 
                 ${thumbnail}
@@ -146,12 +149,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             <div class="mt-4 px-1 text-left">
 
-                <p class="text-[17px] font-bold text-[#211a1b]">
+                <p class="text-[17px] font-bold text-[#211a1b] truncate">
                     ${esc(template.name)}
                 </p>
 
                 <p class="text-[13px] text-[#594046] mt-0.5">
-                    ${esc(template.tagline || (template.slots.length + ' foto'))}
+                    ${esc(template.tagline || ('Frame photobooth ' + template.slots.length + ' pose'))}
                 </p>
 
             </div>
@@ -206,7 +209,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // =========================================
-    // 8. INISIALISASI KARTU FRAME
+    // 8. TATA LETAK CAROUSEL
+    // Kartu sedikit -> diratakan ke tengah, panah disembunyikan.
+    // Kartu banyak  -> bisa digeser, panah tampil.
+    // =========================================
+
+    function updateCarouselLayout() {
+
+        const overflow =
+            carouselTrack.scrollWidth > carouselTrack.clientWidth + 4;
+
+        carouselTrack.classList.toggle('justify-center', !overflow);
+
+        prevArrow?.classList.toggle('hidden', !overflow);
+        nextArrow?.classList.toggle('hidden', !overflow);
+    }
+
+
+    // =========================================
+    // 9. INISIALISASI KARTU FRAME
     // =========================================
 
     function initFrameSelection() {
@@ -268,11 +289,13 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedLabel.textContent = 'Belum dipilih';
         }
 
+        updateCarouselLayout();
+
     }
 
 
     // =========================================
-    // 9. VALIDASI FORM
+    // 10. VALIDASI FORM
     // =========================================
 
     form.addEventListener('submit', function (event) {
@@ -290,32 +313,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // =========================================
-    // 10. NAVIGASI CAROUSEL
+    // 11. NAVIGASI CAROUSEL
     // =========================================
 
-    document.getElementById('carousel-prev')
-        ?.addEventListener('click', function () {
+    prevArrow?.addEventListener('click', function () {
 
-            carouselTrack.scrollBy({
-                left: -320,
-                behavior: 'smooth'
-            });
-
+        carouselTrack.scrollBy({
+            left: -320,
+            behavior: 'smooth'
         });
 
-    document.getElementById('carousel-next')
-        ?.addEventListener('click', function () {
+    });
 
-            carouselTrack.scrollBy({
-                left: 320,
-                behavior: 'smooth'
-            });
+    nextArrow?.addEventListener('click', function () {
 
+        carouselTrack.scrollBy({
+            left: 320,
+            behavior: 'smooth'
         });
+
+    });
+
+    window.addEventListener('resize', updateCarouselLayout);
 
 
     // =========================================
-    // 11. JALANKAN
+    // 12. JALANKAN
     // =========================================
 
     initFrameSelection();

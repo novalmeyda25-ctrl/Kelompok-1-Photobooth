@@ -1,0 +1,30 @@
+[
+    {
+        "name": "Woogie Boogie",
+        "image": "Ii76f5QBbVZkolh0ML5YrOLaXAj4OwVayToCXUJC.png",
+        "is_active": true,
+        "layer": "over",
+        "width": 600,
+        "height": 1800,
+        "slots": [
+            {
+                "h": 13.68,
+                "w": 57.95,
+                "x": 21.16,
+                "y": 8.9
+            },
+            {
+                "h": 14.12,
+                "w": 58.74,
+                "x": 21,
+                "y": 31.62
+            },
+            {
+                "h": 14.29,
+                "w": 60.05,
+                "x": 20.74,
+                "y": 54.08
+            }
+        ]
+    }
+]
