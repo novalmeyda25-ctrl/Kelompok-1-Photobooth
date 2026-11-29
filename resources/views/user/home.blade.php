@@ -6,12 +6,6 @@
 {{-- Script interaksi carousel --}}
 @include('user.partials.scripts.carousel')
 @include('user.partials.scripts.keyboard')
-    {{-- 11. JavaScript --}}
-    @include('user.partials.scripts.runtime')
-
-    <script src="{{ asset('js/home-ui.js') }}"></script>
-
-</body>
 
 <body class="bg-[#FFF5F7] font-sans text-[#211a1b] antialiased selection:bg-[#FBCFE8] selection:text-[#970046]">
 
